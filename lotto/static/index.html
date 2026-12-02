@@ -61,7 +61,7 @@
 </head>
 <body>
 <main>
-  <h1>로또번호 생성기</h1>
+  <h1>로또번호 생성기 <a href="/history" style="float:right;font-size:14px;font-weight:400;color:var(--accent);text-decoration:none">생성 이력 →</a></h1>
   <div id="status">데이터 확인 중...</div>
 
   <div class="card">
@@ -135,9 +135,9 @@ $('go').onclick = async () => {
   try {
     const r = await api(`/api/generate?n=${$('n').value}&` + cfgQuery());
     $('base').textContent = r.base ? `· 제${r.base.no}회까지 반영` : '· 정적 필터만 적용';
-    $('games').innerHTML = r.games.map((g, i) =>
-      `<div class="game"><span class="gname">게임 ${i + 1}</span>${ballsHtml(g.numbers)}` +
-      `<span class="meta">AC ${g.ac}<br>재추첨 ${g.attempts - 1}회</span></div>`).join('');
+    $('games').innerHTML = r.games.map(g =>
+      `<div class="game"><span class="gname">#${g.id}</span>${ballsHtml(g.numbers)}` +
+      `<span class="meta">AC ${g.ac}<br>${g.created.slice(0, 10)}</span></div>`).join('');
     $('resultCard').hidden = false;
   } catch (e) { $('genError').textContent = e.message; }
   $('go').disabled = false;

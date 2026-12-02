@@ -29,13 +29,15 @@ def generate(
     cfg: FilterConfig,
     include: frozenset = frozenset(),
     exclude: frozenset = frozenset(),
+    banned: frozenset = frozenset(),
 ) -> list[Game]:
+    """banned: 과거에 이미 생성해 준 조합들 — 다시 내놓지 않는다."""
     if include & exclude:
         raise ValueError("고정수와 제외수가 겹칩니다")
     if len(include) > 6 or len(exclude) > 39:
         raise ValueError("고정수는 6개 이하, 제외수는 39개 이하여야 합니다")
     games: list[Game] = []
-    seen: set[Combo] = set()
+    seen: set[Combo] = set(banned)
     attempts = 0
     while len(games) < n_games:
         if attempts >= MAX_RETRIES:

@@ -1,5 +1,4 @@
 __pycache__/
 *.pyc
-data/draws.json
 data/raw_debug.txt
 .claude/settings.local.json

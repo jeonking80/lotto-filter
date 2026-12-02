@@ -8,6 +8,7 @@ from . import backtest as bt
 from .data import build_context, load_draws, update
 from .filters import FilterConfig, ac_value, check_all, max_consecutive_run
 from .generator import generate
+from .store import append, generated_set, load_history
 
 DISCLAIMER = "* 모든 조합의 당첨 확률은 동일합니다(1/8,145,060). 필터는 확률을 높이지 않습니다."
 
@@ -50,6 +51,9 @@ def main(argv=None) -> int:
     b = sub.add_parser("backtest", help="역대 1등 번호에 필터 역적용")
     _add_filter_opts(b)
 
+    h = sub.add_parser("history", help="지금까지 생성한 번호 이력 보기")
+    h.add_argument("-n", "--limit", type=int, default=20, help="표시 개수 (기본 20, 0=전체)")
+
     c = sub.add_parser("check", help="내 번호 6개가 필터를 통과하는지 검사")
     c.add_argument("numbers", type=int, nargs=6, help="번호 6개")
     _add_filter_opts(c)
@@ -59,6 +63,21 @@ def main(argv=None) -> int:
     if args.command == "web":
         from .web import serve
         serve(args.port)
+        return 0
+
+    if args.command == "history":
+        history = load_history()
+        if not history:
+            print("아직 생성한 번호가 없습니다.")
+            return 0
+        rows = list(reversed(history))
+        if args.limit:
+            rows = rows[:args.limit]
+        for r in rows:
+            nums = " ".join(f"{n:2d}" for n in r["numbers"])
+            base = f"제{r['base_no']}회 기준" if r.get("base_no") else "이력 데이터 없이 생성"
+            print(f"#{r['id']:<4} {r['created']}  {nums}   (AC={r['ac']}, {base})")
+        print(f"총 {len(history)}게임 생성됨")
         return 0
 
     if args.command == "probe":
@@ -85,17 +104,22 @@ def main(argv=None) -> int:
     if args.command == "generate":
         if draws:
             print(f"기준 데이터: 제{draws[-1]['no']}회({draws[-1]['date']})까지 반영")
+        history = load_history()
         games = generate(args.games, ctx, cfg,
-                         include=frozenset(args.include), exclude=frozenset(args.exclude))
-        for i, game in enumerate(games, 1):
+                         include=frozenset(args.include), exclude=frozenset(args.exclude),
+                         banned=generated_set(history))
+        records = append(history, games, draws[-1]["no"] if draws else None, cfg)
+        for game, rec in zip(games, records):
             nums = " ".join(f"{n:2d}" for n in game.numbers)
-            line = f"게임 {i}: {nums}"
+            line = f"#{rec['id']:<4} {nums}"
             if args.details:
                 line += (f"   (AC={ac_value(game.numbers)}, 최장연속={max_consecutive_run(game.numbers)},"
                          f" 재추첨 {game.attempts - 1}회)")
             print(line)
+        print(f"이력에 저장됨 (#{records[0]['id']}~#{records[-1]['id']}) — 같은 조합은 다시 나오지 않습니다")
         print(DISCLAIMER)
         return 0
+
 
     if args.command == "backtest":
         print(bt.report(bt.run(draws, cfg)))

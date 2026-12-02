@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlparse
 from .data import build_context, load_draws
 from .filters import FilterConfig, ac_value, check_all, max_consecutive_run
 from .generator import generate
+from .store import append, generated_set, load_history
 
 STATIC = Path(__file__).resolve().parent / "static"
 
@@ -52,6 +53,11 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/":
                 html = (STATIC / "index.html").read_bytes()
                 self._send(200, html, "text/html; charset=utf-8")
+            elif url.path == "/history":
+                html = (STATIC / "history.html").read_bytes()
+                self._send(200, html, "text/html; charset=utf-8")
+            elif url.path == "/api/history":
+                self._json({"records": list(reversed(load_history()))})
             elif url.path == "/api/status":
                 draws = load_draws()
                 last = draws[-1] if draws else None
@@ -63,10 +69,14 @@ class Handler(BaseHTTPRequestHandler):
                 cfg = _cfg_from_query(q)
                 draws = load_draws()
                 ctx = build_context(draws, cfg)
-                games = generate(n, ctx, cfg)
+                history = load_history()
+                games = generate(n, ctx, cfg, banned=generated_set(history))
+                records = append(history, games, draws[-1]["no"] if draws else None, cfg)
                 self._json({
                     "base": {"no": draws[-1]["no"], "date": draws[-1]["date"]} if draws else None,
-                    "games": [{**_game_info(g.numbers), "attempts": g.attempts} for g in games],
+                    "games": [{**_game_info(g.numbers), "attempts": g.attempts,
+                               "id": r["id"], "created": r["created"]}
+                              for g, r in zip(games, records)],
                 })
             elif url.path == "/api/check":
                 raw = q.get("numbers", [""])[0]

@@ -1,0 +1,121 @@
+[
+ {
+  "id": 1,
+  "created": "2026-12-02 15:54:37",
+  "numbers": [
+   15,
+   20,
+   25,
+   30,
+   32,
+   38
+  ],
+  "ac": 7,
+  "base_no": 1252,
+  "ac_min": 5,
+  "exclude_3con": false,
+  "exclude_prev3": false
+ },
+ {
+  "id": 2,
+  "created": "2026-12-02 15:54:37",
+  "numbers": [
+   6,
+   22,
+   23,
+   29,
+   32,
+   40
+  ],
+  "ac": 9,
+  "base_no": 1252,
+  "ac_min": 5,
+  "exclude_3con": false,
+  "exclude_prev3": false
+ },
+ {
+  "id": 3,
+  "created": "2026-12-02 15:55:17",
+  "numbers": [
+   3,
+   4,
+   7,
+   25,
+   36,
+   38
+  ],
+  "ac": 10,
+  "base_no": 1252,
+  "ac_min": 5,
+  "exclude_3con": false,
+  "exclude_prev3": false
+ },
+ {
+  "id": 4,
+  "created": "2026-12-02 15:55:17",
+  "numbers": [
+   2,
+   4,
+   14,
+   16,
+   21,
+   30
+  ],
+  "ac": 7,
+  "base_no": 1252,
+  "ac_min": 5,
+  "exclude_3con": false,
+  "exclude_prev3": false
+ },
+ {
+  "id": 5,
+  "created": "2026-12-02 15:55:17",
+  "numbers": [
+   1,
+   2,
+   10,
+   12,
+   27,
+   42
+  ],
+  "ac": 9,
+  "base_no": 1252,
+  "ac_min": 5,
+  "exclude_3con": false,
+  "exclude_prev3": false
+ },
+ {
+  "id": 6,
+  "created": "2026-12-02 15:55:17",
+  "numbers": [
+   19,
+   26,
+   31,
+   33,
+   44,
+   45
+  ],
+  "ac": 7,
+  "base_no": 1252,
+  "ac_min": 5,
+  "exclude_3con": false,
+  "exclude_prev3": false
+ },
+ {
+  "id": 7,
+  "created": "2026-12-02 15:55:17",
+  "numbers": [
+   22,
+   25,
+   29,
+   31,
+   33,
+   38
+  ],
+  "ac": 6,
+  "base_no": 1252,
+  "ac_min": 5,
+  "exclude_3con": false,
+  "exclude_prev3": false
+ }
+]
