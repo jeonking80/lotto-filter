@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lotto-web",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "lotto", "web", "--port", "8645"],
+      "port": 8645
+    }
+  ]
+}

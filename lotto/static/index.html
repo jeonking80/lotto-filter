@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로또번호 생성기</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --ink: #1c1e24; --quiet: #6b7280;
+    --line: #e5e7eb; --accent: #2563eb; --accent-ink: #ffffff; --bad: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171c; --card: #1f2229; --ink: #e8eaf0; --quiet: #9aa1ad;
+      --line: #32363f; --accent: #3b82f6; --bad: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI", "Malgun Gothic", system-ui, sans-serif;
+    display: flex; justify-content: center; padding: 24px 16px 80px;
+  }
+  main { width: 100%; max-width: 560px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  #status { color: var(--quiet); font-size: 13px; margin-bottom: 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 16px; margin-bottom: 16px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+  label { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  select, input[type=text] {
+    font: inherit; color: inherit; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px;
+  }
+  button {
+    font: inherit; font-weight: 600; border: 0; border-radius: 10px;
+    padding: 10px 18px; cursor: pointer; background: var(--accent); color: var(--accent-ink);
+  }
+  button.secondary { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+  .game { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .game:last-child { border-bottom: 0; }
+  .gname { width: 52px; color: var(--quiet); font-size: 13px; flex: none; }
+  .balls { display: flex; gap: 6px; flex-wrap: wrap; }
+  .ball {
+    width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 700;
+    font-size: 14px; display: flex; align-items: center; justify-content: center;
+    text-shadow: 0 1px 1px rgba(0,0,0,.25);
+  }
+  .meta { margin-left: auto; color: var(--quiet); font-size: 12px; text-align: right; flex: none; }
+  .error { color: var(--bad); font-size: 14px; margin-top: 8px; }
+  .ok { color: var(--quiet); font-size: 14px; margin-top: 8px; line-height: 1.5; }
+  footer {
+    position: fixed; left: 0; right: 0; bottom: 0; text-align: center;
+    font-size: 12px; color: var(--quiet); background: var(--bg);
+    padding: 10px 16px; border-top: 1px solid var(--line);
+  }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>로또번호 생성기</h1>
+  <div id="status">데이터 확인 중...</div>
+
+  <div class="card">
+    <div class="row">
+      <label>게임 수
+        <select id="n"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select>
+      </label>
+      <label>AC값 하한
+        <select id="acmin"><option>4</option><option selected>5</option><option>7</option></select>
+      </label>
+      <label><input type="checkbox" id="x3con"> 3연번 제외</label>
+      <label><input type="checkbox" id="xprev3"> 직전 3개 중복 제외</label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="go">번호 생성</button>
+      <span id="genError" class="error"></span>
+    </div>
+  </div>
+
+  <div class="card" id="resultCard" hidden>
+    <h2>생성 결과 <span id="base" style="font-weight:400;color:var(--quiet);font-size:12px"></span></h2>
+    <div id="games"></div>
+  </div>
+
+  <div class="card">
+    <h2>내 번호 확인</h2>
+    <div class="row">
+      <input type="text" id="mynums" placeholder="예: 3 9 17 24 33 42" style="flex:1;min-width:200px">
+      <button class="secondary" id="checkBtn">확인</button>
+    </div>
+    <div id="checkOut" class="ok"></div>
+  </div>
+</main>
+<footer>모든 조합의 당첨 확률은 동일합니다(1/8,145,060). 필터는 확률을 높이지 않습니다.</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const BALL_COLORS = [["#fbc400",10],["#69c8f2",20],["#ff7272",30],["#aaaaaa",40],["#b0d840",45]];
+const ballColor = n => BALL_COLORS.find(([,max]) => n <= max)[0];
+
+function ballsHtml(numbers) {
+  return '<div class="balls">' + numbers.map(n =>
+    `<span class="ball" style="background:${ballColor(n)}">${n}</span>`).join('') + '</div>';
+}
+
+function cfgQuery() {
+  return `ac_min=${$('acmin').value}` +
+         `&exclude_3con=${$('x3con').checked ? 1 : 0}` +
+         `&exclude_prev3=${$('xprev3').checked ? 1 : 0}`;
+}
+
+async function api(path) {
+  const res = await fetch(path);
+  const obj = await res.json();
+  if (!res.ok) throw new Error(obj.error || '요청 실패');
+  return obj;
+}
+
+async function refreshStatus() {
+  try {
+    const s = await api('/api/status');
+    $('status').textContent = s.last
+      ? `제${s.last.no}회(${s.last.date})까지 ${s.count}회차 데이터 반영`
+      : '당첨 데이터 없음 — 터미널에서 python -m lotto update 를 먼저 실행하세요 (규칙 1·6·8 비활성).';
+  } catch (e) { $('status').textContent = '상태 확인 실패: ' + e.message; }
+}
+
+$('go').onclick = async () => {
+  $('genError').textContent = '';
+  $('go').disabled = true;
+  try {
+    const r = await api(`/api/generate?n=${$('n').value}&` + cfgQuery());
+    $('base').textContent = r.base ? `· 제${r.base.no}회까지 반영` : '· 정적 필터만 적용';
+    $('games').innerHTML = r.games.map((g, i) =>
+      `<div class="game"><span class="gname">게임 ${i + 1}</span>${ballsHtml(g.numbers)}` +
+      `<span class="meta">AC ${g.ac}<br>재추첨 ${g.attempts - 1}회</span></div>`).join('');
+    $('resultCard').hidden = false;
+  } catch (e) { $('genError').textContent = e.message; }
+  $('go').disabled = false;
+};
+
+$('checkBtn').onclick = async () => {
+  $('checkOut').textContent = '';
+  try {
+    const raw = $('mynums').value.trim();
+    const r = await api(`/api/check?numbers=${encodeURIComponent(raw)}&` + cfgQuery());
+    const verdict = r.reasons.length
+      ? `<span style="color:var(--bad)">필터에 걸림</span> — ${r.reasons.join('; ')}`
+      : '8개 필터 모두 통과';
+    const hist = r.history_hits.length
+      ? `역대 1등과 완전 일치: 제${r.history_hits.join(', ')}회`
+      : '역대 1등과 완전 일치한 적 없음';
+    $('checkOut').innerHTML = ballsHtml(r.numbers) +
+      `<div style="margin-top:8px">${verdict} (AC ${r.ac})<br>${hist}</div>`;
+  } catch (e) { $('checkOut').innerHTML = `<span class="error">${e.message}</span>`; }
+};
+
+refreshStatus();
+</script>
+</body>
+</html>
