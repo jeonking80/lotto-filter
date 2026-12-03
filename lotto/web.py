@@ -14,6 +14,22 @@ from .store import append, generated_set, load_history
 STATIC = Path(__file__).resolve().parent / "static"
 
 
+def _nums_from_query(q: dict, key: str) -> frozenset:
+    raw = q.get(key, [""])[0].strip()
+    if not raw:
+        return frozenset()
+    name = "고정수" if key == "include" else "제외수"
+    try:
+        nums = [int(x) for x in raw.replace(",", " ").split()]
+    except ValueError:
+        raise ValueError(f"{name}는 숫자만 공백/쉼표로 구분해 입력하세요") from None
+    if any(not 1 <= n <= 45 for n in nums):
+        raise ValueError(f"{name}는 1~45 범위여야 합니다")
+    if len(nums) != len(set(nums)):
+        raise ValueError(f"{name}에 중복된 번호가 있습니다")
+    return frozenset(nums)
+
+
 def _cfg_from_query(q: dict) -> FilterConfig:
     ac_min = int(q.get("ac_min", ["5"])[0])
     if ac_min not in (4, 5, 7):
@@ -67,10 +83,15 @@ class Handler(BaseHTTPRequestHandler):
                 if not 1 <= n <= 5:
                     raise ValueError("게임 수는 1~5 사이여야 합니다")
                 cfg = _cfg_from_query(q)
+                include = _nums_from_query(q, "include")
+                exclude = _nums_from_query(q, "exclude")
+                if len(include) > 5:
+                    raise ValueError("고정수는 5개 이하여야 합니다 (6개면 생성할 것이 없습니다)")
                 draws = load_draws()
                 ctx = build_context(draws, cfg)
                 history = load_history()
-                games = generate(n, ctx, cfg, banned=generated_set(history))
+                games = generate(n, ctx, cfg, include=include, exclude=exclude,
+                                 banned=generated_set(history))
                 records = append(history, games, draws[-1]["no"] if draws else None, cfg)
                 self._json({
                     "base": {"no": draws[-1]["no"], "date": draws[-1]["date"]} if draws else None,

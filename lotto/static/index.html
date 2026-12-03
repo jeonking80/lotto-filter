@@ -48,6 +48,7 @@
     font-size: 14px; display: flex; align-items: center; justify-content: center;
     text-shadow: 0 1px 1px rgba(0,0,0,.25);
   }
+  .ball.fixed { outline: 2px solid var(--ink); outline-offset: 2px; }
   .meta { margin-left: auto; color: var(--quiet); font-size: 12px; text-align: right; flex: none; }
   .error { color: var(--bad); font-size: 14px; margin-top: 8px; }
   .ok { color: var(--quiet); font-size: 14px; margin-top: 8px; line-height: 1.5; }
@@ -74,6 +75,14 @@
       </label>
       <label><input type="checkbox" id="x3con"> 3연번 제외</label>
       <label><input type="checkbox" id="xprev3"> 직전 3개 중복 제외</label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label>고정수
+        <input type="text" id="inc" placeholder="예: 7 14 (최대 5개)" style="width:140px">
+      </label>
+      <label>제외수
+        <input type="text" id="exc" placeholder="예: 4 44" style="width:140px">
+      </label>
     </div>
     <div class="row" style="margin-top:14px">
       <button id="go">번호 생성</button>
@@ -102,9 +111,9 @@ const $ = id => document.getElementById(id);
 const BALL_COLORS = [["#fbc400",10],["#69c8f2",20],["#ff7272",30],["#aaaaaa",40],["#b0d840",45]];
 const ballColor = n => BALL_COLORS.find(([,max]) => n <= max)[0];
 
-function ballsHtml(numbers) {
+function ballsHtml(numbers, fixed = new Set()) {
   return '<div class="balls">' + numbers.map(n =>
-    `<span class="ball" style="background:${ballColor(n)}">${n}</span>`).join('') + '</div>';
+    `<span class="ball${fixed.has(n) ? ' fixed' : ''}" style="background:${ballColor(n)}">${n}</span>`).join('') + '</div>';
 }
 
 function cfgQuery() {
@@ -112,6 +121,8 @@ function cfgQuery() {
          `&exclude_3con=${$('x3con').checked ? 1 : 0}` +
          `&exclude_prev3=${$('xprev3').checked ? 1 : 0}`;
 }
+
+const parseNums = raw => new Set(raw.trim().split(/[\s,]+/).filter(Boolean).map(Number));
 
 async function api(path) {
   const res = await fetch(path);
@@ -133,10 +144,13 @@ $('go').onclick = async () => {
   $('genError').textContent = '';
   $('go').disabled = true;
   try {
-    const r = await api(`/api/generate?n=${$('n').value}&` + cfgQuery());
+    const inc = encodeURIComponent($('inc').value.trim());
+    const exc = encodeURIComponent($('exc').value.trim());
+    const fixed = parseNums($('inc').value);
+    const r = await api(`/api/generate?n=${$('n').value}&include=${inc}&exclude=${exc}&` + cfgQuery());
     $('base').textContent = r.base ? `· 제${r.base.no}회까지 반영` : '· 정적 필터만 적용';
     $('games').innerHTML = r.games.map(g =>
-      `<div class="game"><span class="gname">#${g.id}</span>${ballsHtml(g.numbers)}` +
+      `<div class="game"><span class="gname">#${g.id}</span>${ballsHtml(g.numbers, fixed)}` +
       `<span class="meta">AC ${g.ac}<br>${g.created.slice(0, 10)}</span></div>`).join('');
     $('resultCard').hidden = false;
   } catch (e) { $('genError').textContent = e.message; }
