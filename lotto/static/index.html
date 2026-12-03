@@ -23,7 +23,13 @@
   }
   main { width: 100%; max-width: 560px; }
   h1 { font-size: 22px; margin: 0 0 4px; }
-  #status { color: var(--quiet); font-size: 13px; margin-bottom: 20px; }
+  .statusbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  #status { color: var(--quiet); font-size: 13px; }
+  #updateBtn {
+    font: inherit; font-size: 12px; cursor: pointer; background: none;
+    border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; color: var(--accent);
+  }
+  #updateBtn:disabled { opacity: .6; cursor: wait; }
   .card {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
     padding: 16px; margin-bottom: 16px;
@@ -63,7 +69,10 @@
 <body>
 <main>
   <h1>로또번호 생성기 <a href="/history" style="float:right;font-size:14px;font-weight:400;color:var(--accent);text-decoration:none">생성 이력 →</a></h1>
-  <div id="status">데이터 확인 중...</div>
+  <div class="statusbar">
+    <span id="status">데이터 확인 중...</span>
+    <button id="updateBtn">데이터 반영</button>
+  </div>
 
   <div class="card">
     <div class="row">
@@ -171,6 +180,20 @@ $('checkBtn').onclick = async () => {
     $('checkOut').innerHTML = ballsHtml(r.numbers) +
       `<div style="margin-top:8px">${verdict} (AC ${r.ac})<br>${hist}</div>`;
   } catch (e) { $('checkOut').innerHTML = `<span class="error">${e.message}</span>`; }
+};
+
+$('updateBtn').onclick = async () => {
+  const btn = $('updateBtn');
+  btn.disabled = true; btn.textContent = '받는 중...';
+  try {
+    const res = await fetch('/api/update', { method: 'POST' });
+    const r = await res.json();
+    if (!res.ok) throw new Error(r.error || '요청 실패');
+    $('status').textContent = r.new
+      ? `신규 ${r.new}회차 반영 — 제${r.last.no}회(${r.last.date})까지 총 ${r.count}회차`
+      : `이미 최신입니다 — 제${r.last.no}회(${r.last.date})까지 총 ${r.count}회차`;
+  } catch (e) { $('status').textContent = '데이터 반영 실패: ' + e.message; }
+  btn.disabled = false; btn.textContent = '데이터 반영';
 };
 
 refreshStatus();

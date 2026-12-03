@@ -26,6 +26,14 @@ def generated_set(history: list[dict]) -> frozenset:
     return frozenset(tuple(r["numbers"]) for r in history)
 
 
+def clear_history(path: Path = GEN_FILE) -> int:
+    """이력을 모두 지운다(넘버링도 #1부터 다시 시작). 지운 레코드 수를 반환."""
+    count = len(load_history(path))
+    if path.exists():
+        path.write_text("[]", encoding="utf-8")
+    return count
+
+
 def append(history: list[dict], games, base_no: int | None, cfg: FilterConfig,
            path: Path = GEN_FILE) -> list[dict]:
     """생성된 게임들을 이력에 추가하고 저장. 추가된 레코드를 반환."""

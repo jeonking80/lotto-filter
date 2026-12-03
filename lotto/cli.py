@@ -8,7 +8,7 @@ from . import backtest as bt
 from .data import build_context, load_draws, update
 from .filters import FilterConfig, ac_value, check_all, max_consecutive_run
 from .generator import generate
-from .store import append, generated_set, load_history
+from .store import append, clear_history, generated_set, load_history
 
 DISCLAIMER = "* 모든 조합의 당첨 확률은 동일합니다(1/8,145,060). 필터는 확률을 높이지 않습니다."
 
@@ -53,6 +53,7 @@ def main(argv=None) -> int:
 
     h = sub.add_parser("history", help="지금까지 생성한 번호 이력 보기")
     h.add_argument("-n", "--limit", type=int, default=20, help="표시 개수 (기본 20, 0=전체)")
+    h.add_argument("--reset", action="store_true", help="이력 전체 삭제 (넘버링 #1부터 재시작)")
 
     c = sub.add_parser("check", help="내 번호 6개가 필터를 통과하는지 검사")
     c.add_argument("numbers", type=int, nargs=6, help="번호 6개")
@@ -66,6 +67,9 @@ def main(argv=None) -> int:
         return 0
 
     if args.command == "history":
+        if args.reset:
+            print(f"{clear_history()}게임 이력을 삭제했습니다. 넘버링은 #1부터 다시 시작합니다.")
+            return 0
         history = load_history()
         if not history:
             print("아직 생성한 번호가 없습니다.")

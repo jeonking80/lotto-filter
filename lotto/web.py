@@ -6,10 +6,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from .data import build_context, load_draws
+from .data import build_context, load_draws, update
 from .filters import FilterConfig, ac_value, check_all, max_consecutive_run
 from .generator import generate
-from .store import append, generated_set, load_history
+from .store import append, clear_history, generated_set, load_history
 
 STATIC = Path(__file__).resolve().parent / "static"
 
@@ -118,6 +118,21 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"error": "not found"}, 404)
         except (ValueError, RuntimeError) as e:
             self._json({"error": str(e)}, 400)
+
+    def do_POST(self) -> None:  # noqa: N802 (http.server 규약)
+        path = urlparse(self.path).path
+        try:
+            if path == "/api/history/clear":
+                self._json({"cleared": clear_history()})
+            elif path == "/api/update":
+                before = len(load_draws())
+                draws = update()
+                self._json({"count": len(draws), "new": len(draws) - before,
+                            "last": draws[-1] if draws else None})
+            else:
+                self._json({"error": "not found"}, 404)
+        except Exception as e:  # noqa: BLE001 — 네트워크 오류 등을 JSON으로 전달
+            self._json({"error": f"{type(e).__name__}: {e}"}, 500)
 
     def log_message(self, fmt, *args):  # 콘솔 소음 줄이기
         pass
