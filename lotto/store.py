@@ -35,7 +35,8 @@ def clear_history(path: Path = GEN_FILE) -> int:
 
 
 def append(history: list[dict], games, base_no: int | None, cfg: FilterConfig,
-           path: Path = GEN_FILE) -> list[dict]:
+           path: Path = GEN_FILE,
+           include: frozenset = frozenset(), exclude: frozenset = frozenset()) -> list[dict]:
     """생성된 게임들을 이력에 추가하고 저장. 추가된 레코드를 반환."""
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     next_id = max((r["id"] for r in history), default=0) + 1
@@ -51,6 +52,10 @@ def append(history: list[dict], games, base_no: int | None, cfg: FilterConfig,
             "exclude_3con": cfg.exclude_3con,
             "exclude_prev3": cfg.exclude_prev3,
         })
+        if include:
+            records[-1]["include"] = sorted(include)
+        if exclude:
+            records[-1]["exclude"] = sorted(exclude)
         next_id += 1
     history.extend(records)
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -133,7 +133,15 @@
   "base_no": 1252,
   "ac_min": 5,
   "exclude_3con": false,
-  "exclude_prev3": false
+  "exclude_prev3": false,
+  "include": [
+   7,
+   14
+  ],
+  "exclude": [
+   4,
+   44
+  ]
  },
  {
   "id": 9,
@@ -150,7 +158,15 @@
   "base_no": 1252,
   "ac_min": 5,
   "exclude_3con": false,
-  "exclude_prev3": false
+  "exclude_prev3": false,
+  "include": [
+   7,
+   14
+  ],
+  "exclude": [
+   4,
+   44
+  ]
  },
  {
   "id": 10,
@@ -167,7 +183,15 @@
   "base_no": 1252,
   "ac_min": 5,
   "exclude_3con": false,
-  "exclude_prev3": false
+  "exclude_prev3": false,
+  "include": [
+   7,
+   14
+  ],
+  "exclude": [
+   4,
+   44
+  ]
  },
  {
   "id": 11,
@@ -184,7 +208,15 @@
   "base_no": 1252,
   "ac_min": 5,
   "exclude_3con": false,
-  "exclude_prev3": false
+  "exclude_prev3": false,
+  "include": [
+   7,
+   14
+  ],
+  "exclude": [
+   4,
+   44
+  ]
  },
  {
   "id": 12,
@@ -201,6 +233,14 @@
   "base_no": 1252,
   "ac_min": 5,
   "exclude_3con": false,
-  "exclude_prev3": false
+  "exclude_prev3": false,
+  "include": [
+   7,
+   14
+  ],
+  "exclude": [
+   4,
+   44
+  ]
  }
 ]

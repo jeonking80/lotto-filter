@@ -80,7 +80,12 @@ def main(argv=None) -> int:
         for r in rows:
             nums = " ".join(f"{n:2d}" for n in r["numbers"])
             base = f"제{r['base_no']}회 기준" if r.get("base_no") else "이력 데이터 없이 생성"
-            print(f"#{r['id']:<4} {r['created']}  {nums}   (AC={r['ac']}, {base})")
+            opts = ""
+            if r.get("include"):
+                opts += ", 고정 " + "·".join(map(str, r["include"]))
+            if r.get("exclude"):
+                opts += ", 제외 " + "·".join(map(str, r["exclude"]))
+            print(f"#{r['id']:<4} {r['created']}  {nums}   (AC={r['ac']}, {base}{opts})")
         print(f"총 {len(history)}게임 생성됨")
         return 0
 
@@ -112,7 +117,8 @@ def main(argv=None) -> int:
         games = generate(args.games, ctx, cfg,
                          include=frozenset(args.include), exclude=frozenset(args.exclude),
                          banned=generated_set(history))
-        records = append(history, games, draws[-1]["no"] if draws else None, cfg)
+        records = append(history, games, draws[-1]["no"] if draws else None, cfg,
+                         include=frozenset(args.include), exclude=frozenset(args.exclude))
         for game, rec in zip(games, records):
             nums = " ".join(f"{n:2d}" for n in game.numbers)
             line = f"#{rec['id']:<4} {nums}"

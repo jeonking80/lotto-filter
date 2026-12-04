@@ -73,7 +73,8 @@ async function load() {
   document.getElementById('list').innerHTML = records.length
     ? records.map(r =>
         `<div class="rec"><span class="rid">#${r.id}</span>${ballsHtml(r.numbers)}` +
-        `<span class="meta">${r.created}<br>AC ${r.ac}${r.base_no ? ' · 제' + r.base_no + '회 기준' : ''}</span></div>`
+        `<span class="meta">${r.created}<br>AC ${r.ac}${r.base_no ? ' · 제' + r.base_no + '회 기준' : ''}` +
+        `${r.include ? '<br>고정 ' + r.include.join('·') : ''}${r.exclude ? ' · 제외 ' + r.exclude.join('·') : ''}</span></div>`
       ).join('')
     : '<div class="empty">아직 생성한 번호가 없습니다.</div>';
 }

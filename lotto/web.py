@@ -92,7 +92,8 @@ class Handler(BaseHTTPRequestHandler):
                 history = load_history()
                 games = generate(n, ctx, cfg, include=include, exclude=exclude,
                                  banned=generated_set(history))
-                records = append(history, games, draws[-1]["no"] if draws else None, cfg)
+                records = append(history, games, draws[-1]["no"] if draws else None, cfg,
+                                 include=include, exclude=exclude)
                 self._json({
                     "base": {"no": draws[-1]["no"], "date": draws[-1]["date"]} if draws else None,
                     "games": [{**_game_info(g.numbers), "attempts": g.attempts,
